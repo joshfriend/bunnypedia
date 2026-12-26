@@ -1,10 +1,11 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 import json
 import glob
 import gzip
 import sqlite3
 import os
+from argparse import ArgumentParser
 from os.path import join, dirname, abspath
 
 class _Table:
@@ -132,8 +133,13 @@ class RuleFts(_Table):
 ROOT_DIR = abspath(join(dirname(__file__), '..'))
 SRC_DIR = join(ROOT_DIR, 'bunnies/src/main')
 ASSETS_DIR = join(SRC_DIR, 'assets')
+
+parser = ArgumentParser(description='Generate the card catalog and its FTS indexes.')
+parser.add_argument('--output', help='write a SQLite file without updating the legacy Android asset')
+output = parser.parse_args().output
+
 JSON_FILES = join(ROOT_DIR, 'database/*.json')
-DB_FILE = join(ROOT_DIR, 'database/db.sqlite3')
+DB_FILE = abspath(output) if output else join(ROOT_DIR, 'database/db.sqlite3')
 DB_GZ_FOLDER = join(ASSETS_DIR, 'databases')
 DB_GZ_FILE = join(DB_GZ_FOLDER, 'db.sqlite3.gz')
 
@@ -147,13 +153,10 @@ for deck in decks:
             raise Exception("Unable to load %s" % deck, e)
     cards_data.extend(data)
 
-try:
-    os.makedirs(dirname(DB_FILE))
-except:
-    pass
+os.makedirs(dirname(DB_FILE), exist_ok=True)
 try:
     os.remove(DB_FILE)
-except:
+except FileNotFoundError:
     pass
 
 conn = sqlite3.connect(DB_FILE)
@@ -165,10 +168,8 @@ for pk, card_json in enumerate(cards_data):
     try:
         selectedCard = Card(pk + 1, **card_json)
         selectedCard.insert(conn)
-    except Exception as e:
-        print("%s: %s" % (e.__class__.__name__, e.message))
-        print("Card json: %s" % card_json)
-        raise e
+    except (sqlite3.Error, TypeError) as e:
+        raise RuntimeError("Unable to insert card {!r}".format(card_json.get('id'))) from e
 
     for rule_json in card_json.get('rules', []):
         rule = Rule(selectedCard.pk, **rule_json)
@@ -184,11 +185,11 @@ conn.execute("pragma foreign_keys = 1")
 conn.commit()
 conn.close()
 
-try:
-    os.makedirs(DB_GZ_FOLDER)
-except:
-    pass
-with open(DB_FILE, 'rb') as orig_file:
-    with gzip.open(DB_GZ_FILE, 'wb') as zipped_file:
-        zipped_file.writelines(orig_file)
-print(DB_GZ_FILE)
+if output:
+    print(DB_FILE)
+else:
+    os.makedirs(DB_GZ_FOLDER, exist_ok=True)
+    with open(DB_FILE, 'rb') as orig_file:
+        with gzip.open(DB_GZ_FILE, 'wb') as zipped_file:
+            zipped_file.writelines(orig_file)
+    print(DB_GZ_FILE)

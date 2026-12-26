@@ -1,10 +1,42 @@
 plugins {
     id 'com.android.application'
-    id 'kotlin-android'
-    id 'kotlin-kapt'
-    id 'kotlin-parcelize'
+    id 'org.jetbrains.kotlin.kapt'
+    id 'org.jetbrains.kotlin.plugin.parcelize'
     id "androidx.navigation.safeargs.kotlin"
     id 'com.google.devtools.ksp'
+    id 'io.gitlab.arturbosch.detekt'
+}
+
+import io.gitlab.arturbosch.detekt.Detekt
+import io.gitlab.arturbosch.detekt.DetektCreateBaselineTask
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    kotlinOptions {
+        allWarningsAsErrors = false
+        jvmTarget = JavaVersion.VERSION_1_8
+    }
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    allRules = false
+    config = files("$rootProject.projectDir/detekt-config.yml")
+    baseline = file("$rootProject.projectDir/detekt-baseline.xml")
+}
+
+dependencies {
+    detektPlugins "io.gitlab.arturbosch.detekt:detekt-formatting:1.23.1"
+    detektPlugins "io.gitlab.arturbosch.detekt:detekt-rules-style:1.23.1"
+}
+
+tasks.withType(Detekt).configureEach {
+    jvmTarget = "1.8"
+    reports {
+        html.required = true
+    }
+}
+tasks.withType(DetektCreateBaselineTask).configureEach {
+    jvmTarget = "1.8"
 }
 
 kapt {
@@ -77,14 +109,6 @@ android {
     }
 }
 
-repositories {
-    google()
-    mavenCentral()
-
-    // Still get fastscroll dep from here
-    maven { url = 'https://repo.gradle.org/artifactory/jcenter-backup/' }
-}
-
 dependencies {
     // https://developer.android.com/jetpack/androidx/versions/stable-channel
     // Support
@@ -140,7 +164,7 @@ dependencies {
     // Logging
     implementation 'com.jakewharton.timber:timber:5.0.1'
 
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.4.10"
 
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
 }
