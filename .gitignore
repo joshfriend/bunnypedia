@@ -70,3 +70,5 @@ card_thumbnails/
 
 # macOS bs
 .DS_Store
+# Kotlin daemon / compiler caches
+.kotlin/

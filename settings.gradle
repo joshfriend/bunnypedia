@@ -1,1 +1,35 @@
-include ':bunnies'
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    plugins {
+        // Shared plugin versions (bunnies legacy + composeApp KMP)
+        id 'com.android.application' version '9.5.3'
+        id 'org.jetbrains.kotlin.android' version '2.5.0'
+        id 'org.jetbrains.kotlin.kapt' version '2.5.0'
+        id 'org.jetbrains.kotlin.plugin.parcelize' version '2.5.0'
+        id 'com.google.devtools.ksp' version '2.3.16'
+        id 'androidx.navigation.safeargs.kotlin' version '2.10.2'
+        id 'io.gitlab.arturbosch.detekt' version '1.23.8'
+
+        // KMP plugins (version catalog)
+        id 'org.jetbrains.kotlin.multiplatform'
+        id 'org.jetbrains.compose'
+        id 'org.jetbrains.kotlin.plugin.compose'
+        id 'org.jetbrains.kotlin.plugin.serialization'
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url = 'https://repo.gradle.org/artifactory/jcenter-backup/' }
+    }
+}
+
+// include ':bunnies'  // Legacy Android app — incompatible with AGP 9, kept for reference
+include ':shared'
+include ':composeApp'
