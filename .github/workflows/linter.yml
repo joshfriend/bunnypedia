@@ -6,19 +6,23 @@ on: pull_request
 jobs:
   linter:
     # Name the Job
-    name: Detekt
+    name: Lint
     # Set the type of machine to run on
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
 
+      # Gradle daemon JVM is selected via gradle/gradle-daemon-jvm.properties
       - name: Set up JDK
-        uses: actions/setup-java@v2
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '25'
 
-      - name: Run Detekt
-        run: ./gradlew detekt
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Run Android Lint
+        run: ./gradlew :composeApp:lintDebug
