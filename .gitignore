@@ -52,6 +52,12 @@ captures/
 .idea/deploymentTargetDropDown.xml
 .idea/migrations.xml
 .idea/compiler.xml
+.idea/AndroidProjectSystem.xml
+.idea/ChatHistory_schema_v2.xml
+.idea/deploymentTargetSelector.xml
+.idea/deviceManager.xml
+.idea/runConfigurations.xml
+.idea/artifacts/
 
 # Keystore files
 *.jks
@@ -70,5 +76,7 @@ card_thumbnails/
 
 # macOS bs
 .DS_Store
+
 # Kotlin daemon / compiler caches
 .kotlin/
+gradle/ide-projects.txt
